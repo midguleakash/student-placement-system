@@ -29,6 +29,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         this.jwtService = jwtService;
     }
 
+    // Skip JWT authentication for Actuator health check
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return request.getServletPath().equals("/actuator/health");
+    }
+
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,

@@ -59,6 +59,13 @@ public class AdminCompanyController {
         ));
     }
 
+
+    @GetMapping("/count")
+    public ResponseEntity<Long> getCompanyCount() {
+        return ResponseEntity.ok(repository.count());
+    }
+
+
     @PatchMapping("/{id}/approve")
     public ResponseEntity<CompanyAdminResponse> approveCompany(
             @PathVariable Long id) {

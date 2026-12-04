@@ -3,6 +3,8 @@ import AdminStats from "../../components/admin/AdminStats";
 import PendingApprovals from "../../components/admin/PendingApprovals";
 import RecentJobs from "../../components/admin/RecentJobs";
 import RecentApplications from "../../components/admin/RecentApplications";
+import "../../components/admin/AdminDashboard.css";
+
 
 export default function AdminDashboard() {
     return (
@@ -28,7 +30,7 @@ export default function AdminDashboard() {
 
             <AdminStats />
 
-            <PendingApprovals />
+            {/* <PendingApprovals /> */}
 
             <div className="admin-bottom-grid">
                 <RecentJobs />

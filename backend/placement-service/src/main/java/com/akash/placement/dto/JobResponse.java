@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 public record JobResponse(
         Long id,
         Long companyId,
+        String companyName,
         String title,
         String description,
         String requiredSkills,
@@ -24,12 +25,19 @@ public record JobResponse(
         JobStatus status,
         LocalDateTime publishedAt,
         LocalDateTime createdAt,
-        LocalDateTime updatedAt
+        LocalDateTime updatedAt,
+        Long applicationCount
 ) {
-    public static JobResponse from(Job job) {
+
+    public static JobResponse from(
+            Job job,
+            String companyName,
+            Long applicationCount
+    ) {
         return new JobResponse(
                 job.getId(),
                 job.getCompanyId(),
+                companyName,
                 job.getTitle(),
                 job.getDescription(),
                 job.getRequiredSkills(),
@@ -44,7 +52,17 @@ public record JobResponse(
                 job.getStatus(),
                 job.getPublishedAt(),
                 job.getCreatedAt(),
-                job.getUpdatedAt()
+                job.getUpdatedAt(),
+                applicationCount
         );
+    }
+
+    // Compatibility methods for existing code
+    public static JobResponse from(Job job, String companyName) {
+        return from(job, companyName, 0L);
+    }
+
+    public static JobResponse from(Job job) {
+        return from(job, null, 0L);
     }
 }

@@ -25,4 +25,17 @@ public class AdminJobController {
     public ResponseEntity<List<JobResponse>> getAllJobs() {
         return ResponseEntity.ok(jobService.getAllJobs());
     }
+
+    @GetMapping("/count/active")
+    public ResponseEntity<Long> getActiveJobCount() {
+        return ResponseEntity.ok(jobService.getActiveJobCount());
+    }
+
+
+    @GetMapping("/recent")
+    public ResponseEntity<List<JobResponse>> getRecentJobs() {
+        return ResponseEntity.ok(jobService.getRecentJobs());
+    }
+
+
 }

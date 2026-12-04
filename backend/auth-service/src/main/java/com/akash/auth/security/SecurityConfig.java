@@ -34,20 +34,31 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable())
+
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(
                                 SessionCreationPolicy.STATELESS
                         )
                 )
+
                 .authorizeHttpRequests(auth -> auth
+
                         .requestMatchers(
                                 HttpMethod.OPTIONS, "/**"
                         ).permitAll()
 
+                        // Public health endpoint
                         .requestMatchers(
                                 "/actuator/health"
                         ).permitAll()
 
+                        // Internal service communication
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/internal/users/*/email"
+                        ).permitAll()
+
+                        // Public authentication endpoints
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/auth",
@@ -55,15 +66,15 @@ public class SecurityConfig {
                                 "/api/auth/test"
                         ).permitAll()
 
-                        // Public authentication endpoints
                         .requestMatchers(
                                 "/api/auth/login",
                                 "/api/auth/register/**"
                         ).permitAll()
 
-
+                        // All remaining endpoints require authentication
                         .anyRequest().authenticated()
                 )
+
                 .addFilterBefore(
                         jwtFilter,
                         UsernamePasswordAuthenticationFilter.class

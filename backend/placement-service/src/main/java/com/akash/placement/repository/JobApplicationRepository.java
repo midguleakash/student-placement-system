@@ -40,4 +40,10 @@ public interface JobApplicationRepository
     long countByStatus(
             com.akash.placement.enums.ApplicationStatus status
     );
+
+    List<JobApplication> findTop5ByOrderByAppliedAtDesc();
+
+
 }
+
+

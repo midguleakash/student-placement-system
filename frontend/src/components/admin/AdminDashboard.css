@@ -467,3 +467,126 @@
         display: none;
     }
 }
+
+/* Recent Jobs and Applications */
+.admin-bottom-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    align-items: stretch;
+}
+
+.admin-bottom-grid .admin-panel {
+    min-width: 0;
+    margin-bottom: 0;
+    overflow: hidden;
+}
+
+/* Panel heading */
+.admin-bottom-grid .admin-panel-header {
+    padding: 21px 24px;
+}
+
+/* Recent list */
+.admin-recent-list {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 0 24px 12px;
+}
+
+/* Individual item */
+.admin-recent-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.admin-recent-item:last-child {
+    border-bottom: none;
+}
+
+/* Left side */
+.admin-recent-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 7px;
+}
+
+.admin-recent-info strong {
+    color: var(--admin-text);
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.admin-recent-info span,
+.admin-recent-info small {
+    color: var(--admin-muted);
+    font-size: 12px;
+}
+
+/* Right side */
+.admin-recent-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex-shrink: 0;
+    gap: 8px;
+}
+
+.admin-recent-meta small {
+    color: var(--admin-muted);
+    font-size: 12px;
+}
+
+/* Status badge */
+.admin-status {
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #e5e7eb;
+    color: #374151;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.admin-status.published {
+    background: #dcfce7;
+    color: #166534;
+}
+
+/* Loading, error and empty states */
+.admin-bottom-grid .admin-empty-state {
+    min-height: 180px;
+    padding: 35px 20px;
+}
+
+/* Responsive */
+@media (max-width: 800px) {
+    .admin-bottom-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .admin-bottom-grid .admin-panel-header {
+        padding: 18px 16px;
+    }
+
+    .admin-recent-list {
+        padding: 0 16px 12px;
+    }
+
+    .admin-recent-item {
+        align-items: flex-start;
+        gap: 10px;
+    }
+}

@@ -36,10 +36,12 @@ public class ApplicantDetailsClient {
                     .body(UserEmailResponse.class);
 
             return response == null ? null : response.email();
+
         } catch (org.springframework.web.client.RestClientException ex) {
-            // Do not fail the entire applications list if a profile
-            // lookup temporarily fails.
-            return null;
+
+            System.err.println("EMAIL API ERROR: " + ex.getMessage());
+
+            throw ex;
         }
     }
 

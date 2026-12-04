@@ -35,12 +35,7 @@ export default function AdminHeader({ onMenuClick }) {
                     <span>System Admin</span>
                 </div>
 
-                <button
-                    className="admin-profile-button"
-                    onClick={() => navigate("/admin")}
-                >
-                    Overview
-                </button>
+                
             </div>
         </header>
     );

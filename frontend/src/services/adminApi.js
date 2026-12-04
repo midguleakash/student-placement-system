@@ -47,6 +47,22 @@ async function request(path, options = {}) {
 
 
 export const adminApi = {
+    getStudentCount() {
+        return request("/api/admin/students/count");
+    },
+
+    getCompanyCount() {
+        return request("/api/admin/companies/count");
+    },
+
+    getActiveJobCount() {
+        return request("/api/admin/jobs/count/active");
+    },
+
+    getApplicationCount() {
+        return request("/api/admin/applications/count");
+    },
+
     getStudentStats() {
         return request("/api/admin/students/stats");
     },
@@ -56,12 +72,30 @@ export const adminApi = {
     },
 
     async getDashboardStats() {
-        const [students, companies] = await Promise.all([
-            this.getStudentStats(),
-            this.getCompanyStats(),
+
+        const [
+            students,
+            companies,
+            activeJobs,
+            applications
+        ] = await Promise.all([
+
+            this.getStudentCount(),
+
+            this.getCompanyCount(),
+
+            this.getActiveJobCount(),
+
+            this.getApplicationCount()
+
         ]);
 
-        return { students, companies };
+        return {
+            students,
+            companies,
+            activeJobs,
+            applications
+        };
     },
 
     getPendingStudents() {
@@ -168,6 +202,14 @@ export const adminApi = {
 
     getAllApplications() {
         return request("/api/admin/applications");
+    },
+
+    getRecentJobs() {
+        return request("/api/admin/jobs/recent");
+    },
+
+    getRecentApplications() {
+        return request("/api/admin/applications/recent");
     },
 
 

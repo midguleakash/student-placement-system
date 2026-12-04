@@ -12,4 +12,8 @@ public interface JobApplicationService {
     List<ApplicationResponse> getMyApplications(Long studentUserId);
 
     List<ApplicationResponse> getAllApplications();
+
+    long getTotalApplicationCount();
+
+    List<ApplicationResponse> getRecentApplications();
 }

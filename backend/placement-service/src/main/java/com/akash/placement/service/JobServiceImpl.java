@@ -8,6 +8,7 @@ import com.akash.placement.enums.JobStatus;
 import com.akash.placement.model.CompanyProfile;
 import com.akash.placement.model.Job;
 import com.akash.placement.repository.CompanyProfileRepository;
+import com.akash.placement.repository.JobApplicationRepository;
 import com.akash.placement.repository.JobRepository;
 
 import org.springframework.security.access.AccessDeniedException;
@@ -22,12 +23,14 @@ public class JobServiceImpl implements JobService {
 
     private final JobRepository jobRepository;
     private final CompanyProfileRepository companyRepository;
+    private final JobApplicationRepository applicationRepository;
 
     public JobServiceImpl(
             JobRepository jobRepository,
-            CompanyProfileRepository companyRepository) {
+            CompanyProfileRepository companyRepository, JobApplicationRepository applicationRepository) {
         this.jobRepository = jobRepository;
         this.companyRepository = companyRepository;
+        this.applicationRepository = applicationRepository;
     }
 
     @Override
@@ -116,7 +119,7 @@ public class JobServiceImpl implements JobService {
         return jobRepository
                 .findByCompanyIdOrderByCreatedAtDesc(company.getId())
                 .stream()
-                .map(JobResponse::from)
+                .map(this::toJobResponse)
                 .toList();
     }
 
@@ -125,8 +128,26 @@ public class JobServiceImpl implements JobService {
     public List<JobResponse> getAllJobs() {
         return jobRepository.findAll()
                 .stream()
-                .map(JobResponse::from)
+                .map(this::toJobResponse)
                 .toList();
+    }
+
+    private JobResponse toJobResponse(Job job) {
+
+        String companyName = companyRepository
+                .findById(job.getCompanyId())
+                .map(CompanyProfile::getCompanyName)
+                .filter(name -> name != null && !name.isBlank())
+                .orElse("Company not specified");
+
+        long applicationCount =
+                applicationRepository.countByJobId(job.getId());
+
+        return JobResponse.from(
+                job,
+                companyName,
+                applicationCount
+        );
     }
 
     @Override
@@ -201,5 +222,28 @@ public class JobServiceImpl implements JobService {
                 .map(JobResponse::from)
                 .toList();
     }
+
+
+    public long getActiveJobCount() {
+        return jobRepository.countByStatusAndApplicationDeadlineAfter(
+                JobStatus.PUBLISHED,
+                LocalDateTime.now()
+        );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<JobResponse> getRecentJobs() {
+
+        return jobRepository
+                .findTop5ByStatusAndApplicationDeadlineAfterOrderByPublishedAtDesc(
+                        JobStatus.PUBLISHED,
+                        LocalDateTime.now()
+                )
+                .stream()
+                .map(JobResponse::from)
+                .toList();
+    }
+
 
 }

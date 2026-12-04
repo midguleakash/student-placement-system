@@ -27,4 +27,11 @@ public interface JobService {
     JobResponse getJobForCompany(Long jobId, Long companyUserId);
 
     List<JobResponse> getEligibleJobs();
+
+
+    long getActiveJobCount();
+
+    List<JobResponse> getRecentJobs();
+
+
 }

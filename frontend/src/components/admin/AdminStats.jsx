@@ -18,10 +18,10 @@ export default function AdminStats() {
         let cancelled = false;
 
         async function loadStats() {
-            setLoading(true);
-            setError("");
-
             try {
+                setLoading(true);
+                setError("");
+
                 const data = await adminApi.getDashboardStats();
 
                 if (cancelled) return;
@@ -29,24 +29,26 @@ export default function AdminStats() {
                 setStats([
                     {
                         ...initialStats[0],
-                        value: data.students.totalStudents ?? 0,
+                        value: data.students ?? 0,
                     },
                     {
                         ...initialStats[1],
-                        value: data.companies.totalCompanies ?? 0,
+                        value: data.companies ?? 0,
                     },
                     {
                         ...initialStats[2],
-                        value: "—",
+                        value: data.activeJobs ?? 0,
                     },
                     {
                         ...initialStats[3],
-                        value: "—",
+                        value: data.applications ?? 0,
                     },
                 ]);
             } catch (err) {
                 if (!cancelled) {
-                    setError(err.message || "Failed to load dashboard statistics.");
+                    setError(
+                        err.message || "Failed to load dashboard statistics."
+                    );
                 }
             } finally {
                 if (!cancelled) {
@@ -75,9 +77,14 @@ export default function AdminStats() {
 
             <div className="admin-stats-grid">
                 {stats.map((stat) => (
-                    <article className="admin-stat-card" key={stat.label}>
+                    <article
+                        className="admin-stat-card"
+                        key={stat.label}
+                    >
                         <div className="admin-stat-top">
-                            <span className={`admin-stat-icon ${stat.color}`}>
+                            <span
+                                className={`admin-stat-icon ${stat.color}`}
+                            >
                                 {stat.icon}
                             </span>
                         </div>
@@ -85,16 +92,11 @@ export default function AdminStats() {
                         <p>{stat.label}</p>
 
                         <h2>
-                            {loading && stat.value === "—"
-                                ? "..."
-                                : stat.value}
+                            {loading ? "..." : stat.value}
                         </h2>
 
                         <span className="admin-stat-footnote">
-                            {stat.label === "Active Jobs" ||
-                            stat.label === "Applications"
-                                ? "API integration pending"
-                                : loading
+                            {loading
                                 ? "Loading..."
                                 : error
                                 ? "Unable to load data"

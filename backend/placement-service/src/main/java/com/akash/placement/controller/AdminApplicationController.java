@@ -30,4 +30,19 @@ public class AdminApplicationController {
                 jobApplicationService.getAllApplications()
         );
     }
+
+    @GetMapping("/count")
+    public ResponseEntity<Long> getApplicationCount() {
+        return ResponseEntity.ok(
+                jobApplicationService.getTotalApplicationCount()
+        );
+    }
+
+    @GetMapping("/recent")
+    public ResponseEntity<List<ApplicationResponse>> getRecentApplications() {
+
+        return ResponseEntity.ok(
+                jobApplicationService.getRecentApplications()
+        );
+    }
 }

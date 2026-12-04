@@ -66,6 +66,11 @@ public class AdminStudentController {
         ));
     }
 
+    @GetMapping("/count")
+    public ResponseEntity<Long> getStudentCount() {
+        return ResponseEntity.ok(repository.count());
+    }
+
     @PatchMapping("/{id}/approve")
     public ResponseEntity<StudentProfileResponse> approveStudent(
             @PathVariable Long id) {

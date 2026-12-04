@@ -189,4 +189,49 @@ public class JobApplicationServiceImpl
                 .toList();
     }
 
+
+    @Override
+    @Transactional(readOnly = true)
+    public long getTotalApplicationCount() {
+        return applicationRepository.count();
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ApplicationResponse> getRecentApplications() {
+
+        return applicationRepository
+                .findTop5ByOrderByAppliedAtDesc()
+                .stream()
+                .map(application -> {
+
+                    Job job = jobRepository.findById(
+                            application.getJobId()
+                    ).orElse(null);
+
+                    String jobTitle = job != null
+                            ? job.getTitle()
+                            : "Job no longer available";
+
+                    String companyName = "Company name unavailable";
+
+                    if (job != null) {
+                        companyName = companyProfileRepository
+                                .findById(job.getCompanyId())
+                                .map(CompanyProfile::getCompanyName)
+                                .filter(name ->
+                                        name != null && !name.isBlank()
+                                )
+                                .orElse("Company name unavailable");
+                    }
+
+                    return ApplicationResponse.from(
+                            application,
+                            jobTitle,
+                            companyName
+                    );
+                })
+                .toList();
+    }
 }

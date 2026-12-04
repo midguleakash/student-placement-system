@@ -32,7 +32,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     // Skip JWT authentication for Actuator health check
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return request.getServletPath().equals("/actuator/health");
+
+        String path = request.getServletPath();
+
+        return path.equals("/actuator/health")
+                || path.startsWith("/api/internal/users/");
     }
 
     @Override

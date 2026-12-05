@@ -132,12 +132,12 @@ function StudentProfile() {
     }
 
 
+
     async function handleResumeUpload(event) {
         const file = event.target.files?.[0];
 
         if (!file) return;
 
-        // Allow the same file to be selected again after an error.
         event.target.value = "";
 
         setError("");
@@ -156,27 +156,53 @@ function StudentProfile() {
             return;
         }
 
+        // Validate required profile fields first
+        if (
+            !form.firstName.trim() ||
+            !form.lastName.trim() ||
+            !form.phone.trim() ||
+            !form.branch.trim() ||
+            !form.graduationYear ||
+            !form.cgpa ||
+            !form.skills.trim()
+        ) {
+            setError("Please complete the required profile fields before uploading your resume.");
+            return;
+        }
+
+        if (!validateGraduationYear()) return;
+
         setUploadingResume(true);
 
         try {
+            // Step 1: Save profile details
+            const savedProfile = await studentApi.saveProfile(
+                getProfilePayload()
+            );
+
+            setProfile(savedProfile);
+
+            // Step 2: Upload resume
             const updated = await studentApi.uploadResume(file);
 
             setProfile(updated);
 
             setForm(previous => ({
                 ...previous,
-                hasResume: updated.hasResume ?? false,
+                hasResume: updated.hasResume ?? false
             }));
 
-            setMessage("Resume uploaded successfully.");
+            setMessage("Profile details and resume saved successfully.");
 
             await refreshProfile();
+
         } catch (err) {
-            setError(err.message || "Unable to upload resume.");
+            setError(err.message || "Unable to save profile or upload resume.");
         } finally {
             setUploadingResume(false);
         }
     }
+
 
     async function handleViewResume() {
         const previewWindow = window.open("", "_blank");

@@ -45,6 +45,40 @@ async function request(path, options = {}) {
 }
 
 
+async function requestBlob(path, options = {}) {
+    const token = sessionStorage.getItem("token");
+
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+        ...options,
+        headers: {
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...options.headers,
+        },
+    });
+
+    if (response.status === 401) {
+        logout();
+        throw new Error("Session expired. Please log in again.");
+    }
+
+    if (!response.ok) {
+        const text = await response.text();
+        let data = {};
+
+        try {
+            data = text ? JSON.parse(text) : {};
+        } catch {
+            data = { message: text };
+        }
+
+        throw new Error(
+            data.message || `Request failed with status ${response.status}`
+        );
+    }
+
+    return response.blob();
+}
+
 function buildQueryParams(filters = {}) {
     const params = new URLSearchParams();
 
@@ -218,6 +252,24 @@ export const companyApi = {
             {
                 method: "PUT",
                 body: JSON.stringify(decision),
+            }
+        );
+    },
+
+
+    // View applicant resume
+    getApplicationResume(applicationId) {
+        if (!applicationId) {
+            throw new Error("Application ID is required.");
+        }
+
+        return requestBlob(
+            `/api/company/applications/${encodeURIComponent(applicationId)}/resume`,
+            {
+                method: "GET",
+                headers: {
+                    Accept: "application/pdf",
+                },
             }
         );
     },

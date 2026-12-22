@@ -95,3 +95,15 @@
         flex-direction: column;
     }
 }
+
+.candidate-resume-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.candidate-resume-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

@@ -55,6 +55,8 @@ function CompanyCandidateDetails() {
     const [rounds, setRounds] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [resumeLoading, setResumeLoading] = useState(false);
+    const [resumeError, setResumeError] = useState("");
 
     const loadCandidate = useCallback(async () => {
         setLoading(true);
@@ -205,6 +207,50 @@ function CompanyCandidateDetails() {
         },
     ];
 
+    async function handleViewResume() {
+
+        setResumeError("");
+
+        // Open a tab immediately to avoid popup blocking.
+        const previewWindow = window.open("about:blank", "_blank");
+
+        if (!previewWindow) {
+            setResumeError(
+                "Please allow pop-ups to view the resume."
+            );
+            return;
+        }
+
+        setResumeLoading(true);
+
+        try {
+
+            const blob = await companyApi.getApplicationResume(
+                applicationId
+            );
+
+            const pdfUrl = URL.createObjectURL(blob);
+
+            previewWindow.location.href = pdfUrl;
+
+            // Release the temporary object URL later.
+            window.setTimeout(() => {
+                URL.revokeObjectURL(pdfUrl);
+            }, 300000);
+
+        } catch (error) {
+
+            previewWindow.close();
+
+            setResumeError(
+                error.message || "Unable to open applicant resume."
+            );
+
+        } finally {
+            setResumeLoading(false);
+        }
+    }
+
     return (
         <section className="company-profile-page">
             <div className="company-page-title">
@@ -258,7 +304,28 @@ function CompanyCandidateDetails() {
                 </div>
 
                 <StatusBadge status={status} />
+
+                <div className="candidate-resume-actions">
+
+                    <button
+                        type="button"
+                        className="company-button primary"
+                        onClick={handleViewResume}
+                        disabled={resumeLoading}
+                    >
+                        {resumeLoading
+                            ? "Loading Resume..."
+                            : "View Resume"}
+                    </button>
+
+                </div>
             </div>
+
+            {resumeError && (
+                <div className="company-alert error" role="alert">
+                    {resumeError}
+                </div>
+            )}
 
             <section className="candidate-rounds-card">
                 <h2>Recruitment Progress</h2>
@@ -282,9 +349,8 @@ function CompanyCandidateDetails() {
 
                     return (
                         <div
-                            className={`candidate-round-item ${
-                                canOpen ? "" : "candidate-round-disabled"
-                            }`}
+                            className={`candidate-round-item ${canOpen ? "" : "candidate-round-disabled"
+                                }`}
                             key={round.number}
                         >
                             <div>

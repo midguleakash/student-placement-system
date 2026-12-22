@@ -1,6 +1,10 @@
 
 package com.akash.placement.controller;
+import com.akash.placement.service.StudentScreeningClient;
 
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import com.akash.placement.dto.ResumeScreeningResult;
 import com.akash.placement.model.CompanyProfile;
 import com.akash.placement.model.Job;
@@ -30,17 +34,19 @@ public class CompanyResumeScreeningController {
     private final JobApplicationRepository jobApplicationRepository;
     private final JobRepository jobRepository;
     private final ResumeScreeningService resumeScreeningService;
+    private final StudentScreeningClient studentScreeningClient;
 
     public CompanyResumeScreeningController(
             CompanyProfileRepository companyProfileRepository,
             JobApplicationRepository jobApplicationRepository,
             JobRepository jobRepository,
-            ResumeScreeningService resumeScreeningService) {
+            ResumeScreeningService resumeScreeningService, StudentScreeningClient studentScreeningClient) {
 
         this.companyProfileRepository = companyProfileRepository;
         this.jobApplicationRepository = jobApplicationRepository;
         this.jobRepository = jobRepository;
         this.resumeScreeningService = resumeScreeningService;
+        this.studentScreeningClient = studentScreeningClient;
     }
 
     @GetMapping("/{applicationId}/screening")
@@ -120,5 +126,99 @@ public class CompanyResumeScreeningController {
         );
 
         return ResponseEntity.ok(result);
+    }
+
+
+    @GetMapping("/{applicationId}/resume")
+    public ResponseEntity<byte[]> viewApplicantResume(
+            @PathVariable Long applicationId,
+            HttpServletRequest request) {
+
+        // 1. Get authenticated company user ID.
+        Object rawUserId = request.getAttribute("userId");
+
+        if (rawUserId == null) {
+            throw new ResponseStatusException(
+                    UNAUTHORIZED,
+                    "Authenticated user ID is missing."
+            );
+        }
+
+        Long userId;
+
+        try {
+            userId = Long.valueOf(rawUserId.toString());
+        } catch (NumberFormatException ex) {
+            throw new ResponseStatusException(
+                    UNAUTHORIZED,
+                    "Invalid authenticated user ID."
+            );
+        }
+
+        // 2. Find company profile.
+        CompanyProfile company = companyProfileRepository
+                .findByUserId(userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        FORBIDDEN,
+                        "Company profile not found."
+                ));
+
+        // 3. Only approved companies can view resumes.
+        if (company.getProfileStatus() == null
+                || !"APPROVED".equals(
+                company.getProfileStatus().toString())) {
+
+            throw new ResponseStatusException(
+                    FORBIDDEN,
+                    "Company profile must be approved."
+            );
+        }
+
+        // 4. Find application.
+        JobApplication application = jobApplicationRepository
+                .findById(applicationId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        NOT_FOUND,
+                        "Application not found."
+                ));
+
+        // 5. Find associated job.
+        Job job = jobRepository
+                .findById(application.getJobId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        NOT_FOUND,
+                        "Job not found."
+                ));
+
+        // 6. Verify job belongs to logged-in company.
+        if (!company.getId().equals(job.getCompanyId())) {
+
+            throw new ResponseStatusException(
+                    FORBIDDEN,
+                    "You cannot access this applicant's resume."
+            );
+        }
+
+        // 7. Retrieve resume from Student Service.
+        byte[] resume = studentScreeningClient.getResume(
+                application.getStudentUserId()
+        );
+
+        if (resume == null || resume.length == 0) {
+            throw new ResponseStatusException(
+                    NOT_FOUND,
+                    "Student has not uploaded a resume."
+            );
+        }
+
+        // 8. Return PDF.
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .cacheControl(CacheControl.noStore())
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "inline; filename=\"applicant-resume.pdf\""
+                )
+                .body(resume);
     }
 }

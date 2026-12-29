@@ -48,6 +48,9 @@ public class OtpVerification {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "verification_expires_at")
+    private LocalDateTime verificationExpiresAt;
+
     public OtpVerification() {
     }
 
@@ -120,5 +123,14 @@ public class OtpVerification {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public LocalDateTime getVerificationExpiresAt() {
+        return verificationExpiresAt;
+    }
+
+    public void setVerificationExpiresAt(
+            LocalDateTime verificationExpiresAt) {
+        this.verificationExpiresAt = verificationExpiresAt;
     }
 }

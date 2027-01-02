@@ -9,11 +9,14 @@ import com.akash.placement.model.Job;
 import com.akash.placement.model.JobApplication;
 import com.akash.placement.repository.JobApplicationRepository;
 import com.akash.placement.repository.JobRepository;
+import com.akash.placement.producer.NotificationEventProducer;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.akash.placement.repository.CompanyProfileRepository;
@@ -28,13 +31,15 @@ public class JobApplicationServiceImpl
     private final JobApplicationRepository applicationRepository;
     private final JobRepository jobRepository;
     private final CompanyProfileRepository companyProfileRepository;
+    private final NotificationEventProducer notificationEventProducer;
 
     public JobApplicationServiceImpl(
             JobApplicationRepository applicationRepository,
-            JobRepository jobRepository, CompanyProfileRepository companyProfileRepository) {
+            JobRepository jobRepository, CompanyProfileRepository companyProfileRepository, NotificationEventProducer notificationEventProducer) {
         this.applicationRepository = applicationRepository;
         this.jobRepository = jobRepository;
         this.companyProfileRepository = companyProfileRepository;
+        this.notificationEventProducer = notificationEventProducer;
     }
 
     @Override
@@ -90,14 +95,37 @@ public class JobApplicationServiceImpl
             JobApplication saved =
                     applicationRepository.saveAndFlush(application);
 
-            // 7. Retrieve company name using company profile ID
+            // 7. Retrieve company name
             String companyName = companyProfileRepository
                     .findById(job.getCompanyId())
                     .map(CompanyProfile::getCompanyName)
                     .filter(name -> name != null && !name.isBlank())
                     .orElse("Company name unavailable");
 
-            // 8. Return successful application response
+            // 8. Publish Kafka event after database commit
+            TransactionSynchronizationManager.registerSynchronization(
+                    new TransactionSynchronization() {
+
+                        @Override
+                        public void afterCommit() {
+                            try {
+                                notificationEventProducer.publishJobApplicationEvent(
+                                        saved.getStudentUserId(),
+                                        saved.getId(),
+                                        saved.getJobId()
+                                );
+
+                            } catch (Exception ex) {
+                                System.err.println(
+                                        "KAFKA PUBLISH ERROR: " + ex.getMessage()
+                                );
+                                ex.printStackTrace();
+                            }
+                        }
+                    }
+            );
+
+// 9. Return successful application response
             return ApplicationResponse.from(
                     saved,
                     job.getTitle(),
@@ -114,6 +142,7 @@ public class JobApplicationServiceImpl
             );
         }
     }
+
     @Override
     @Transactional(readOnly = true)
     public List<ApplicationResponse> getMyApplications(
